@@ -189,9 +189,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   .letter {
     position: absolute;
-    left: 7.05%;
+    z-index: 1;
+    left: 6.4%;
     top: 49%;
-    width: 37%;
+    width: 34%;
     max-width: 430px;
     transform: translateY(-50%);
     pointer-events: none;
@@ -266,6 +267,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     z-index: 3;
   }
 
+  .tree-photos { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .tree-photo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--frame-size, 54px);
+    min-height: 44px;
+    padding: 4px 4px 9px;
+    border: 1px solid #e9d6aa;
+    border-radius: 3px;
+    background: linear-gradient(145deg, #fff5db, #e8cfaa);
+    box-shadow: 0 4px 14px #061020bb, 0 0 12px #ffd99462;
+    transform-origin: 50% -13px;
+    pointer-events: auto;
+  }
+  .tree-photo::before, .tree-photo::after { content: ""; position: absolute; left: 50%; translate: -50% 0; }
+  .tree-photo::before { bottom: 100%; width: 1px; height: 14px; background: linear-gradient(#fff0c3, #d7aa65); box-shadow: 0 0 3px #ffca78; }
+  .tree-photo::after { top: -18px; width: 6px; height: 6px; border: 1px solid #fff4ca; border-radius: 50%; background: #f2bd70; box-shadow: 0 0 8px #ffce82; }
+  .tree-photo:hover, .tree-photo:focus-visible { border-color: #fff8e4; box-shadow: 0 4px 14px #061020bb, 0 0 22px #ffe5a4b6; z-index: 9; }
+  .tree-photo img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 1px; }
+  .scene-toolbar, .scene-photos { z-index: 3; }
   .scene-photos { position: absolute; right: 19px; bottom: 18px; display: flex; gap: 8px; align-items: end; }
   .scene-photos button {
     display: grid;
@@ -635,7 +657,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .topbar-inner { height: 63px; gap: 8px; }
     .workspace { padding-top: 19px; }
     .workspace-heading { margin-bottom: 14px; }
-    .stage-frame { height: clamp(580px, 134vw, 700px); }
+    .stage-frame { height: clamp(616px, 138vw, 720px); }
     .live-label { left: 12px; top: 13px; }
     .brand-mark { width: 35px; height: 35px; border-radius: 9px; }
     .brand-mark .i { width: 18px; height: 18px; }
@@ -800,7 +822,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </section>
       <section class="settings-panel" id="photos-panel" role="tabpanel" aria-labelledby="photos-tab" hidden>
         <h3 class="setting-label">贺卡相册</h3>
-        <p class="helper">最多添加 6 张照片。收信人可在贺卡里翻看。</p>
+        <p class="helper">最多 6 张，装进小相框挂在树上。点相框可以看大图。</p>
         <input type="file" id="photo-input" accept="image/*" multiple hidden>
         <button class="button file-button" id="photo-picker" type="button"><i class="i i-plus" aria-hidden="true"></i>添加照片</button>
         <ul class="photos-editor" id="photo-list" aria-label="已添加的照片"></ul>
@@ -823,6 +845,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button class="scene-tool replay" aria-label="重播动画" title="重播动画" type="button"><i class="i i-replay" aria-hidden="true">⟳</i></button>
       <button class="scene-tool sound" aria-label="播放音乐" title="播放音乐" aria-pressed="false" type="button"><i class="i i-music" aria-hidden="true">♪</i></button>
     </div>
+    <div class="tree-photos" role="group" aria-label="树上的照片" hidden></div>
     <div class="scene-photos" hidden>
       <button type="button" class="open-gallery"><img alt=""><span></span></button>
     </div>
@@ -848,8 +871,8 @@ const WinterLetter = (() => {
     pine: {
       sky: ["#071122", "#102b38", "#091724"], mountain: ["#173344", "#102938", "#0a1e2b", "#070f1b"],
       mist: "#3d839288", halo: "#397b787b", ground: "#5cb7a58c", stars: "#d9f7f3",
-      foliage: ["#3f8e90", "#63baad", "#84d3b0", "#bdd8ab", "#f7d587"],
-      lights: ["#f4ad5c", "#ffd08c", "#fff1af", "#a2fff0", "#eaffdb"],
+      foliage: ["#3f8f92", "#63baad", "#8fe1c1", "#b9e2bb", "#f7dc93"],
+      lights: ["#ffb450", "#ffc97a", "#ffe7a9", "#b1fbef", "#ffe9c5"],
       ribbon: "#ffc475", tip: "#ffd28d", entrance: "rise", aurora: ["#277e7d", "#215c82"]
     },
     aurora: {
@@ -953,111 +976,190 @@ const WinterLetter = (() => {
 
   function sceneMetrics(width, height, portrait, thumb) {
     return {
-      x: width * (portrait || thumb ? .5 : .704),
-      base: height * (thumb ? .91 : portrait ? .626 : .835),
-      scale: Math.min(width * (thumb ? .66 : portrait ? .91 : .58), height * (thumb ? .78 : portrait ? .527 : .627))
+      x: width * (portrait || thumb ? .5 : .697),
+      base: height * (thumb ? .91 : portrait ? .663 : .887),
+      scale: Math.min(width * (thumb ? .66 : portrait ? 1.025 : .66), height * (thumb ? .78 : portrait ? .585 : .755))
     };
   }
 
   function paintSky(context, width, height, theme, metrics) {
-    const rand = randomSource(2812);
-    const sky = context.createLinearGradient(0, 0, width * .13, height);
-    sky.addColorStop(0, theme.sky[0]);
-    sky.addColorStop(.58, theme.sky[1]);
-    sky.addColorStop(1, theme.sky[2]);
+    const rand = randomSource(2718);
+    const portrait = width < height * .83;
+    const sky = context.createLinearGradient(0, 0, width * .13, height * .79);
+    sky.addColorStop(0, mixColor(theme.sky[0], "#101632", .34));
+    sky.addColorStop(.59, mixColor(theme.sky[1], "#386a86", .28));
+    sky.addColorStop(1, theme.mountain[2]);
     context.fillStyle = sky;
     context.fillRect(0, 0, width, height);
-    fillGlow(context, metrics.x, height * .45, width * .63, height * .72, theme.halo);
+    fillGlow(context, metrics.x, height * .51, width * .62, height * .61, theme.halo);
 
-    // Soft light curtains behind the trees, with a brighter lower edge.
-    context.save();
-    context.globalCompositeOperation = "screen";
-    for (let band = 0; band < 3; band++) {
-      const center = height * (.27 + band * .09);
-      const amplitude = height * (.08 + band * .047);
-      const gradient = context.createLinearGradient(0, center - amplitude * 1.7, 0, center + amplitude * 1.45);
-      const color = theme.aurora[band % 2];
-      gradient.addColorStop(0, color + "00");
-      gradient.addColorStop(.36, color + "08");
-      gradient.addColorStop(.67, color + (theme === themes.aurora ? "57" : "24"));
-      gradient.addColorStop(1, color + "00");
-      context.fillStyle = gradient;
-      context.beginPath();
-      context.moveTo(-width * .08, center - amplitude);
-      context.bezierCurveTo(width * .22, center - amplitude * 2, width * .34, center + amplitude, width * .64, center - amplitude * .19);
-      context.bezierCurveTo(width * .77, center - amplitude * .7, width * .97, center + amplitude * .26, width * 1.07, center - amplitude * .8);
-      context.lineTo(width * 1.07, center + amplitude * .46);
-      context.bezierCurveTo(width * .85, center + amplitude, width * .79, center - amplitude * .21, width * .60, center + amplitude * .65);
-      context.bezierCurveTo(width * .34, center + amplitude * 1.5, width * .19, center - amplitude * .53, -width * .08, center + amplitude * .01);
-      context.closePath();
-      context.fill();
-    }
-    context.restore();
+    const moonX = width * (portrait ? .185 : .264);
+    const moonY = height * (portrait ? .163 : .188);
+    const moonRadius = Math.min(width, height) * (portrait ? .053 : .043);
+    fillGlow(context, moonX, moonY, moonRadius * 9.6, moonRadius * 7.1, "#a7ccff34");
+    fillGlow(context, moonX, moonY, moonRadius * 3.5, moonRadius * 3.5, "#b9def85d");
 
-    const count = width < 180 ? 38 : Math.min(220, Math.round(width * .32));
-    for (let index = 0; index < count; index++) {
+    for (let index = 0; index < Math.min(260, width * .43); index++) {
       const x = rand() * width;
-      const y = Math.pow(rand(), 1.05) * height * .81;
-      const size = .32 + rand() ** 4 * 1.45;
-      context.globalAlpha = .14 + rand() * .54;
-      if (index % 22 === 0 && width > 180) {
-        sparkle(context, x, y, 2.5 + size * 1.2, theme.stars, 1.16);
-      } else {
+      const y = rand() * height * .69;
+      const size = .32 + rand() ** 4 * 1.35;
+      context.globalAlpha = .17 + rand() * .57;
+      if (index % 23 === 0) sparkle(context, x, y, size * 2 + 1.5, theme.stars, 1.23);
+      else {
         context.fillStyle = theme.stars;
         context.fillRect(x, y, size, size);
       }
     }
     context.globalAlpha = 1;
 
-    for (let layer = 0; layer < 4; layer++) {
-      const ridgeHeight = height * (.70 + layer * .058);
-      const mountain = context.createLinearGradient(0, ridgeHeight - height * .13, 0, height);
-      mountain.addColorStop(0, theme.mountain[layer]);
-      mountain.addColorStop(1, theme.sky[2]);
-      context.fillStyle = mountain;
+    context.save();
+    for (let band = 0; band < 3; band++) {
+      const color = theme.aurora[band % 2];
+      const ribbon = Math.max(37, Math.round(width / 3.8));
+      for (let strand = 0; strand <= ribbon; strand++) {
+        const u = strand / ribbon;
+        const x = u * width;
+        const wave = Math.sin(u * TAU * 1.15 + band * 1.75);
+        const y = height * (.31 + band * .067 + wave * .052 + .045 * Math.sin(u * 13 + band));
+        const flare = height * (.066 + .055 * (1 + Math.sin(u * 11.9 + band * 2)) + rand() * .024);
+        const strength = Math.sin(Math.PI * u) ** .65 * (.64 + rand() * .36);
+        const gradient = context.createLinearGradient(x, y - flare, x, y + height * .045);
+        gradient.addColorStop(0, color + "00");
+        gradient.addColorStop(.65, color + "32");
+        gradient.addColorStop(.86, color + (theme === themes.aurora ? "98" : "72"));
+        gradient.addColorStop(1, color + "00");
+        context.globalAlpha = strength;
+        context.fillStyle = gradient;
+        context.fillRect(x, y - flare, width / ribbon + .5, flare + height * .045);
+      }
+    }
+    context.restore();
+
+    const moon = context.createRadialGradient(moonX - moonRadius * .28, moonY - moonRadius * .25,
+      moonRadius * .06, moonX, moonY, moonRadius);
+    moon.addColorStop(0, "#fff9e4");
+    moon.addColorStop(.76, "#e7effb");
+    moon.addColorStop(1, "#9dbada");
+    context.save();
+    context.beginPath();
+    context.arc(moonX, moonY, moonRadius, 0, TAU);
+    context.clip();
+    context.fillStyle = moon;
+    context.fillRect(moonX - moonRadius, moonY - moonRadius, moonRadius * 2, moonRadius * 2);
+    for (let crater = 0; crater < 45; crater++) {
+      const x = moonX + (rand() * 2 - 1) * moonRadius;
+      const y = moonY + (rand() * 2 - 1) * moonRadius;
+      const radius = (.05 + rand() ** 2 * .47) * moonRadius;
+      fillGlow(context, x, y, radius, radius * (.55 + rand() * .45), "#41638536");
+    }
+    context.restore();
+    fillGlow(context, moonX + moonRadius * .65, moonY + moonRadius * .69, moonRadius * 3.2, moonRadius * .29, "#d1e3ff49");
+
+    for (let ridge = 0; ridge < 3; ridge++) {
+      const middle = height * (.632 + ridge * .077);
+      const amplitude = height * (.075 - ridge * .014);
+      const crest = [];
+      const segments = 48;
+      const distant = mixColor(theme.mountain[ridge], "#98badc", .36 - ridge * .075);
+      const shadow = mixColor(theme.mountain[ridge + 1], "#152945", .22);
+      const slope = context.createLinearGradient(0, middle - amplitude, 0, middle + height * .155);
+      slope.addColorStop(0, distant);
+      slope.addColorStop(.68, shadow);
+      slope.addColorStop(1, theme.mountain[ridge + 1]);
+      context.fillStyle = slope;
       context.beginPath();
       context.moveTo(0, height);
-      for (let step = 0; step <= 65; step++) {
-        const portion = step / 65;
-        const peak = Math.sin(portion * TAU * (1.25 + layer * .45) + layer * 1.43) * .053
-          + Math.sin(portion * TAU * (3.5 + layer) - layer) * .032
-          + rand() * .021;
-        context.lineTo(portion * width, ridgeHeight - height * peak);
+      for (let step = 0; step <= segments; step++) {
+        const u = step / segments;
+        const x = width * u;
+        const y = middle + amplitude * (Math.sin(u * (12 + ridge * 7) + ridge * 3) * .63
+          + Math.cos(u * (27 + ridge * 5) + ridge * 4) * .24 + (rand() - .5) * .23);
+        crest.push([x, y]);
+        context.lineTo(x, y);
       }
       context.lineTo(width, height);
       context.closePath();
       context.fill();
-
-      if (layer < 3) {
-        const firs = width < 180 ? 17 : 47 + layer * 9;
-        for (let tree = 0; tree < firs; tree++) {
-          const x = (tree + rand()) / firs * width;
-          const y = ridgeHeight + height * (.045 + .055 * Math.sin(x / width * TAU + layer));
-          const edge = Math.abs(x / width - .5) * 1.5;
-          const size = height * (.017 + (.025 + edge * .073) * rand() + layer * .011);
-          paintFir(context, x, y, size, (.18 + rand() * .135) * size, theme.mountain[Math.min(3, layer + 1)], rand);
-        }
+      if (ridge < 2) {
+        context.fillStyle = "#b1d4f025";
+        context.beginPath();
+        for (const [x, y] of crest) context.lineTo(x, y);
+        for (const [x, y] of crest.slice().reverse()) context.lineTo(x, y + (.011 + rand() * .032) * height);
+        context.closePath();
+        context.fill();
       }
-      if (layer < 2) {
-        fillGlow(context, width * (.37 + .24 * layer), ridgeHeight, width * .62, height * .09, theme.mist);
+      if (ridge === 0) fillGlow(context, width * .5, middle + height * .025, width * .75, height * .095, "#93bfd54e");
+      const firCount = width < 250 ? 17 : 64;
+      for (let index = 0; index < firCount; index++) {
+        const position = (index + rand()) / firCount;
+        const x = width * position;
+        const bottom = middle + height * (.064 + rand() * .058);
+        const size = height * (.023 + rand() ** 2 * (.056 + ridge * .022));
+        const color = mixColor(theme.mountain[ridge + 1], ridge ? "#101e34" : "#437192", ridge ? .6 : .21);
+        paintFir(context, x, bottom, size, size * (.19 + rand() * .18), color, rand);
       }
     }
-    fillGlow(context, metrics.x, metrics.base + metrics.scale * .037, metrics.scale * .63, metrics.scale * .12, theme.ground);
 
-    context.fillStyle = theme.stars;
-    for (let stone = 0; stone < 180; stone++) {
-      const x = metrics.x + (rand() + rand() - 1) * metrics.scale * .84;
-      const y = metrics.base + (.028 + rand() ** 2 * .18) * metrics.scale;
-      context.globalAlpha = rand() * .24;
-      const radius = .35 + rand() ** 3 * 1.3;
-      context.fillRect(x, y, radius * 1.8, radius);
+    const groundY = metrics.base + metrics.scale * .047;
+    const snow = context.createLinearGradient(0, groundY - height * .04, 0, height);
+    snow.addColorStop(0, mixColor(theme.mountain[1], "#a6d9fa", .65));
+    snow.addColorStop(.37, mixColor(theme.mountain[2], "#8ab4d1", .48));
+    snow.addColorStop(1, mixColor(theme.mountain[3], "#416687", .59));
+    context.fillStyle = snow;
+    context.beginPath();
+    context.moveTo(0, groundY - height * .039);
+    context.bezierCurveTo(width * .25, groundY + height * .033, width * .43, groundY - height * .043, width * .58, groundY - height * .027);
+    context.bezierCurveTo(width * .73, groundY - height * .019, width * .91, groundY - height * .046, width, groundY - height * .006);
+    context.lineTo(width, height);
+    context.lineTo(0, height);
+    context.closePath();
+    context.fill();
+
+    fillGlow(context, metrics.x, groundY + height * .021, metrics.scale * .68, height * .136, theme.ground);
+    fillGlow(context, metrics.x, groundY + height * .006, metrics.scale * .39, height * .055, theme.tip + "64");
+    for (let drift = 0; drift < 8; drift++) {
+      const x = rand() * width;
+      const y = groundY + (rand() ** .84) * (height - groundY);
+      fillGlow(context, x, y, width * (.16 + rand() * .31), height * (.007 + rand() * .031),
+        drift % 2 ? "#b9dcf837" : "#202d6244");
+    }
+    for (let grain = 0; grain < 360; grain++) {
+      const x = rand() * width;
+      const y = groundY + (height - groundY) * rand();
+      const scale = .45 + rand() ** 4 * 1.7;
+      context.globalAlpha = .1 + rand() * .44;
+      context.fillStyle = grain % 2 ? "#ceeafa" : "#ffffff";
+      context.fillRect(x, y, scale * 1.55, scale);
     }
     context.globalAlpha = 1;
 
-    const vignette = context.createRadialGradient(width * .54, height * .48, height * .15, width * .54, height * .48, Math.max(width, height) * .65);
-    vignette.addColorStop(0, "transparent");
-    vignette.addColorStop(.63, "#050b150b");
-    vignette.addColorStop(1, "#030812b5");
+    // Close fir branches frame the clearing and pick up reflected light on their tips.
+    for (const edge of [-1, 1]) {
+      for (let index = 0; index < 6; index++) {
+        const inset = index * .018 + rand() * .013;
+        const x = width * (edge < 0 ? inset : 1 - inset);
+        const size = height * (.203 - index * .022 + rand() * .024);
+        const bottom = groundY + height * (.065 + rand() * .044);
+        const pine = mixColor(theme.mountain[3], "#08152b", .62);
+        paintFir(context, x, bottom, size, size * .25, pine, rand);
+        context.strokeStyle = index < 3 ? "#a2cae975" : "#7399bf55";
+        context.lineCap = "round";
+        for (let branch = 2; branch < 6; branch++) {
+          const reach = size * branch * .032;
+          context.lineWidth = Math.max(.6, size * .010);
+          context.beginPath();
+          context.moveTo(x + edge * reach * .18, bottom - size * (.91 - branch * .126));
+          context.quadraticCurveTo(x - edge * reach * .67, bottom - size * (.91 - branch * .126),
+            x - edge * reach * 1.24, bottom - size * (.85 - branch * .126));
+          context.stroke();
+        }
+      }
+    }
+    const vignette = context.createRadialGradient(width * .57, height * .42, height * .23,
+      width * .56, height * .48, Math.max(width, height) * .73);
+    vignette.addColorStop(0, "#03081200");
+    vignette.addColorStop(.63, "#03081216");
+    vignette.addColorStop(1, "#030812c8");
     context.fillStyle = vignette;
     context.fillRect(0, 0, width, height);
   }
@@ -1143,7 +1245,8 @@ const WinterLetter = (() => {
 
   function buildSnow() {
     const rand = randomSource(515);
-    return Array.from({ length: 105 }, () => ({
+    return Array.from({ length: 148 }, (_, index) => ({
+      near: index < 8,
       x: rand(), y: rand(), size: .49 + rand() ** 3 * 2.1,
       speed: .015 + rand() * .039, drift: .009 + rand() * .037,
       alpha: .22 + rand() * .51, phase: rand() * TAU
@@ -1154,6 +1257,10 @@ const WinterLetter = (() => {
     for (const flake of particleSnow) {
       const x = ((flake.x + Math.sin(time * flake.drift * 14 + flake.phase) * flake.drift + 1) % 1) * width;
       const y = ((flake.y + time * flake.speed) % 1) * height;
+      if (flake.near) {
+        context.globalAlpha = .78;
+        fillGlow(context, x, y, flake.size * 3.3 + 1, flake.size * 3.3 + 1, "#ffeac476");
+      }
       context.globalAlpha = flake.alpha;
       context.fillStyle = "#e5f3ff";
       context.beginPath();
@@ -1232,10 +1339,13 @@ const WinterLetter = (() => {
     context.restore();
   }
 
-  function paintTree(context, points, theme, glows, tree, metrics, angle, zoom, time, intro, thumb) {
-    const { x: center, base, scale: unit } = metrics;
-    const scale = unit * zoom;
-    const origin = base + unit * .43 * (zoom - 1);
+  function treeView(metrics, angle, zoom) {
+    return { center: metrics.x, origin: metrics.base + metrics.scale * .43 * (zoom - 1),
+      unit: metrics.scale, scale: metrics.scale * zoom, angle };
+  }
+
+  function paintTree(context, points, theme, glows, tree, view, time, intro, thumb) {
+    const { center, origin, unit, scale, angle } = view;
     const cosine = Math.cos(angle);
     const sine = Math.sin(angle);
     const twinkleScale = thumb ? .37 : Math.min(1.17, scale / 330);
@@ -1332,8 +1442,35 @@ const WinterLetter = (() => {
     const palette = treePalette(theme, tree);
     const metrics = sceneMetrics(width, height, false, true);
     paintSky(context, width, height, theme, metrics);
-    paintTree(context, buildParticles(.39, tree.shape), palette, makeGlows(palette),
-      tree, metrics, .45, 1, 0, 1, true);
+    paintTree(context, buildParticles(.43, tree.shape), palette, makeGlows(palette),
+      tree, treeView(metrics, .45, 1), 0, 1, true);
+  }
+
+  const photoBranches = [
+    { height: .59, side: -1 }, { height: .48, side: 1 }, { height: .39, side: -1 },
+    { height: .28, side: 1 }, { height: .205, side: -1 }, { height: .13, side: 1 }
+  ];
+
+  function layOutPhotos(frames, tree, view, intro) {
+    const { center, origin, scale, angle } = view;
+    for (const [index, frame] of frames.entries()) {
+      const { height, side } = photoBranches[index];
+      const sway = Math.sin(angle * 1.35 + index * 1.46);
+      const turn = Math.cos(angle + index * .88);
+      const radius = .473 * (1 - height) ** 1.08 * treeRadius(tree.shape, height);
+      const depth = radius * (.22 + .34 * turn);
+      const perspective = 1 / (1.06 - depth * .31);
+      const x = center + scale * perspective * radius * side * (.83 + .18 * sway) * intro;
+      const y = origin - scale * (height * perspective - depth * .13) * intro + 15;
+      const tilt = side * (4.6 + sway * 4.1);
+      const size = clamp(scale * .138 * (.97 + .078 * turn), 44, 76);
+      frame.style.setProperty("--frame-size", size.toFixed(1) + "px");
+      frame.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1)
+        + "px,0) translateX(-50%) rotate(" + tilt.toFixed(1) + "deg)";
+      frame.style.opacity = clamp((intro - .66) * 3.9, 0, 1).toFixed(2);
+      frame.tabIndex = intro > .78 ? 0 : -1;
+      frame.style.visibility = intro > .78 ? "visible" : "hidden";
+    }
   }
 
   function startScene(canvas) {
@@ -1352,6 +1489,7 @@ const WinterLetter = (() => {
     let glows = makeGlows(palette);
     let particles = [];
     let particleDensity = 0;
+    let frames = [];
     let snow = true;
     let start = 0;
     let spin = .45;
@@ -1399,8 +1537,10 @@ const WinterLetter = (() => {
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       context.drawImage(landscape, 0, 0, width, height);
       const metrics = sceneMetrics(width, height, innerWidth <= 620, false);
-      paintTree(context, particles, palette, glows, tree, metrics, spin, zoom, moving ? now / 1000 : 0, intro, false);
+      const view = treeView(metrics, spin, zoom);
+      paintTree(context, particles, palette, glows, tree, view, moving ? now / 1000 : 0, intro, false);
       if (snow) paintSnow(context, width, height, sky, moving ? now / 1000 : 0);
+      layOutPhotos(frames, tree, view, intro);
       if (moving) requestPaint();
     }
 
@@ -1455,6 +1595,10 @@ const WinterLetter = (() => {
     resize();
 
     return {
+      setFrames(nextFrames) {
+        frames = nextFrames;
+        requestPaint();
+      },
       configure(themeName, snowEnabled, design = defaultTree) {
         const themeChanged = theme !== themes[themeName];
         if (design.shape !== tree.shape) particles = buildParticles(particleDensity, design.shape);
@@ -1606,6 +1750,7 @@ const WinterLetter = (() => {
     const title = get(".letter-title");
     const message = get(".letter-message");
     const from = get(".letter-from");
+    const branches = get(".tree-photos");
     const album = get(".scene-photos");
     const openAlbum = get(".open-gallery");
     const thumbnail = openAlbum.querySelector("img");
@@ -1645,11 +1790,41 @@ const WinterLetter = (() => {
     });
     dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
     get(".gallery-close").addEventListener("click", () => dialog.close());
-    openAlbum.addEventListener("click", () => {
-      position = 0;
+    function openPhoto(index) {
+      position = index;
       showPhoto();
       dialog.showModal();
-    });
+    }
+
+    function updatePhotos(nextPhotos) {
+      if (nextPhotos.length === photos.length && nextPhotos.every((item, index) => item === photos[index])) return;
+      photos = [...nextPhotos];
+      const frames = photos.map((item, index) => {
+        const button = document.createElement("button");
+        const image = new Image();
+        button.type = "button";
+        button.className = "tree-photo";
+        button.style.visibility = "hidden";
+        button.setAttribute("aria-label", "查看树上第 " + (index + 1) + " 张照片：" + item.name);
+        image.src = item.url;
+        image.alt = "";
+        button.append(image);
+        button.addEventListener("click", () => openPhoto(index));
+        return button;
+      });
+      branches.replaceChildren(...frames);
+      branches.hidden = !frames.length;
+      scene.setFrames(frames);
+      album.hidden = !photos.length;
+      if (photos.length) {
+        thumbnail.src = photos[0].url;
+        albumLabel.textContent = "相册 · " + photos.length;
+      } else {
+        thumbnail.removeAttribute("src");
+      }
+    }
+
+    openAlbum.addEventListener("click", () => openPhoto(0));
     get(".replay").addEventListener("click", scene.replay);
 
     function update(state) {
@@ -1662,14 +1837,7 @@ const WinterLetter = (() => {
       message.tabIndex = message.scrollHeight > message.clientHeight ? 0 : -1;
       from.textContent = state.from.trim();
       from.hidden = !state.from.trim();
-      photos = state.photos;
-      album.hidden = !photos.length;
-      if (photos.length) {
-        if (thumbnail.getAttribute("src") !== photos[0].url) thumbnail.src = photos[0].url;
-        albumLabel.textContent = "相册 · " + photos.length;
-      } else {
-        thumbnail.removeAttribute("src");
-      }
+      updatePhotos(state.photos);
     }
 
     update(settings);
