@@ -416,11 +416,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     box-shadow: 0 14px 38px #03060d40;
   }
   .settings-top { margin: 0; padding: 21px 19px 16px; font-size: 17px; font-weight: 650; }
-  .settings-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 18px; gap: 9px; border-bottom: 1px solid var(--line); }
+  .settings-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0 14px; gap: 4px; border-bottom: 1px solid var(--line); }
   .settings-tabs button {
     position: relative;
     min-height: 42px;
+    padding-inline: 3px;
     border: 0;
+    white-space: nowrap;
     background: transparent;
     color: var(--muted);
     font-size: 13px;
@@ -438,6 +440,73 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     background: #e6be80;
   }
   .settings-panel { padding: 20px 18px 18px; }
+  .tree-panel { display: grid; gap: 16px; }
+  .tree-heading { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
+  .tree-heading .setting-label { margin: 0; }
+  .tree-reset {
+    min-height: 32px;
+    padding: 0 5px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--gold);
+    font-size: 12px;
+  }
+  .tree-reset:not(:disabled):hover { background: #edc78a1a; }
+  .tree-mini {
+    display: none;
+    width: 100%;
+    height: 116px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #081423;
+    object-fit: cover;
+  }
+  .tree-shapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .tree-shape {
+    display: grid;
+    place-items: center;
+    gap: 5px;
+    min-height: 62px;
+    padding: 5px;
+    border: 1px solid #364354;
+    border-radius: 8px;
+    background: var(--surface-raised);
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .tree-shape:hover { border-color: #738299; }
+  .tree-shape[aria-pressed="true"] { border-color: #b38b57; background: #272528; color: var(--gold); }
+  .tree-outline { display: block; width: 27px; height: 25px; background: currentColor; }
+  .tree-outline.classic { clip-path: polygon(50% 0, 75% 40%, 67% 40%, 90% 70%, 80% 70%, 100% 95%, 0 95%, 20% 70%, 10% 70%, 33% 40%, 25% 40%); }
+  .tree-outline.slim { transform: scaleX(.67); clip-path: polygon(50% 0, 76% 65%, 64% 65%, 96% 95%, 4% 95%, 36% 65%, 24% 65%); }
+  .tree-outline.layered { clip-path: polygon(50% 0, 78% 37%, 62% 37%, 90% 65%, 70% 65%, 100% 95%, 0 95%, 30% 65%, 10% 65%, 38% 37%, 22% 37%); }
+  .tree-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tree-color { display: grid; gap: 7px; color: #e0e6ee; font-size: 12px; }
+  .tree-color-value {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 4px 7px;
+    border: 1px solid #344152;
+    border-radius: 8px;
+    background: #0e1520;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .tree-color-value input { width: 33px; height: 32px; padding: 2px; border: 0; background: transparent; cursor: pointer; }
+  .tree-color-value input:focus-visible { outline-offset: 2px; }
+  .tree-range-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tree-range-heading .setting-label { margin: 0; }
+  .tree-range-heading output { color: var(--gold); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .tree-range { display: block; width: 100%; min-height: 34px; margin: 2px 0 -7px; accent-color: var(--gold); cursor: pointer; }
+  .tree-decoration { border-top: 1px solid var(--line); padding-top: 7px; }
+  .tree-decoration .control-row + .control-row { margin-top: 4px; }
+
+  @media (max-width: 900px) {
+    .tree-mini { display: block; }
+  }
   .setting-label { display: block; color: #e9eaf0; margin: 0 0 10px; font-size: 13px; font-weight: 650; }
   .themes { display: grid; gap: 8px; }
   .theme-option {
@@ -628,6 +697,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <h2 class="settings-top" id="settings-title">定制贺卡</h2>
       <div class="settings-tabs" role="tablist" aria-label="贺卡设置">
         <button type="button" role="tab" id="scene-tab" aria-controls="scene-panel" aria-selected="true">场景</button>
+        <button type="button" role="tab" id="tree-tab" aria-controls="tree-panel" aria-selected="false" tabindex="-1">自定义树</button>
         <button type="button" role="tab" id="letter-tab" aria-controls="letter-panel" aria-selected="false" tabindex="-1">祝福</button>
         <button type="button" role="tab" id="photos-tab" aria-controls="photos-panel" aria-selected="false" tabindex="-1">照片</button>
       </div>
@@ -666,6 +736,53 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <input type="file" id="music-file" accept="audio/*,.m4a,.mp3,.aac,.ogg,.opus,.wav,.flac" hidden>
         <button class="button file-button" id="music-picker" type="button" hidden><i class="i i-plus" aria-hidden="true"></i>选择音乐文件</button>
         <p class="helper music-file-name" id="music-file-name" hidden></p>
+      </section>
+      <section class="settings-panel tree-panel" id="tree-panel" role="tabpanel" aria-labelledby="tree-tab" hidden>
+        <div class="tree-heading">
+          <h3 class="setting-label">设计你的圣诞树</h3>
+          <button class="tree-reset" id="tree-reset" type="button" disabled>恢复默认</button>
+        </div>
+        <canvas class="tree-mini" id="tree-mini" width="560" height="180" role="img" aria-label="圣诞树实时预览"></canvas>
+        <div>
+          <p class="setting-label" id="tree-shape-title">树形</p>
+          <div class="tree-shapes" role="group" aria-labelledby="tree-shape-title">
+            <button class="tree-shape" type="button" data-tree-shape="classic" aria-pressed="true"><span class="tree-outline classic" aria-hidden="true"></span>经典</button>
+            <button class="tree-shape" type="button" data-tree-shape="slim" aria-pressed="false"><span class="tree-outline slim" aria-hidden="true"></span>细高</button>
+            <button class="tree-shape" type="button" data-tree-shape="layered" aria-pressed="false"><span class="tree-outline layered" aria-hidden="true"></span>层叠</button>
+          </div>
+        </div>
+        <div class="tree-colors">
+          <label class="tree-color">
+            树身颜色
+            <span class="tree-color-value"><input id="tree-foliage" type="color" aria-label="树身颜色"><span id="tree-foliage-value" aria-hidden="true"></span></span>
+          </label>
+          <label class="tree-color">
+            灯饰颜色
+            <span class="tree-color-value"><input id="tree-lights" type="color" aria-label="灯饰颜色"><span id="tree-lights-value" aria-hidden="true"></span></span>
+          </label>
+        </div>
+        <div>
+          <div class="tree-range-heading">
+            <label class="setting-label" for="tree-density">灯饰密度</label>
+            <output for="tree-density" id="tree-density-value" aria-hidden="true"></output>
+          </div>
+          <input class="tree-range" type="range" id="tree-density" min="0" max="100" step="5" value="60">
+        </div>
+        <div class="tree-decoration">
+          <div class="control-row">
+            <label class="control-name" for="tree-ribbon">环绕彩带</label>
+            <input class="switch" type="checkbox" id="tree-ribbon" role="switch" checked>
+          </div>
+          <div class="control-row">
+            <label class="control-name" for="tree-topper">树顶装饰</label>
+            <select id="tree-topper">
+              <option value="star">星星</option>
+              <option value="heart">爱心</option>
+              <option value="snowflake">雪花</option>
+              <option value="none">无</option>
+            </select>
+          </div>
+        </div>
       </section>
       <section class="settings-panel" id="letter-panel" role="tabpanel" aria-labelledby="letter-tab" hidden>
         <div class="field-group">
@@ -751,10 +868,54 @@ const WinterLetter = (() => {
     }
   };
 
+  const defaultTree = Object.freeze({
+    shape: "classic", foliage: "", lights: "", density: 60, ribbon: true, topper: "star"
+  });
+
   const initial = {
-    theme: "pine", snow: true, music: "bells", customAudio: "",
+    theme: "pine", snow: true, music: "bells", customAudio: "", tree: defaultTree,
     title: "圣诞快乐", message: "愿今夜的星光与雪花，\n把温暖送到你身旁。", from: "", photos: []
   };
+
+  function treeColors(themeName, tree) {
+    const theme = themes[themeName];
+    return {
+      foliage: tree.foliage || theme.foliage[1],
+      lights: tree.lights || theme.ribbon
+    };
+  }
+
+  function mixColor(color, tint, amount) {
+    const start = Number.parseInt(color.slice(1), 16);
+    const end = Number.parseInt(tint.slice(1), 16);
+    const channels = [16, 8, 0].map((shift) => {
+      const first = (start >> shift) & 255;
+      const last = (end >> shift) & 255;
+      return Math.round(first + (last - first) * amount).toString(16).padStart(2, "0");
+    });
+    return "#" + channels.join("");
+  }
+
+  function treePalette(theme, tree) {
+    const { foliage, lights } = tree;
+    return {
+      ...theme,
+      foliage: foliage ? [
+        mixColor(foliage, "#142432", .18), foliage, mixColor(foliage, "#e5f0fa", .28),
+        mixColor(foliage, "#e5f0fa", .52), mixColor(foliage, "#f9edcb", .69)
+      ] : theme.foliage,
+      lights: lights ? [lights, mixColor(lights, "#fff1db", .21), mixColor(lights, "#fff1db", .44),
+        mixColor(lights, "#dfecff", .28), mixColor(lights, "#fff1db", .64)] : theme.lights,
+      ribbon: lights || theme.ribbon,
+      tip: lights ? mixColor(lights, "#fff1db", .35) : theme.tip
+    };
+  }
+
+  function treeRadius(shape, height) {
+    if (shape === "slim") return .64 + height * .18;
+    if (shape !== "layered") return 1;
+    return 1.21 + Math.cos((height - .065) * 12 * Math.PI) * .17 - height * .27;
+  }
 
   function randomSource(seed) {
     return () => {
@@ -925,10 +1086,11 @@ const WinterLetter = (() => {
     context.fill();
   }
 
-  function buildParticles(density = 1) {
+  function buildParticles(density, shape) {
     const rand = randomSource(825);
     const points = [];
     const makePoint = (angle, radius, y, kind, color, size, alpha, twist = 0) => {
+      radius *= treeRadius(shape, y);
       points.push({
         x: Math.cos(angle) * radius, y, z: Math.sin(angle) * radius, kind,
         color, size, alpha, twist, phase: rand() * TAU,
@@ -969,10 +1131,12 @@ const WinterLetter = (() => {
         Math.floor(rand() * 3), .57 + rand() ** 3 * 1.9, .48 + rand() * .5, along);
     }
 
-    for (let index = 0; index < 119 * density; index++) {
+    const ornaments = 119 * density / defaultTree.density;
+    for (let index = 0; index < ornaments * 100; index++) {
       const y = .09 + rand() ** 1.17 * .83;
       const radius = .47 * (1 - y) ** 1.08 * (.72 + rand() * .26);
-      makePoint(rand() * TAU, radius, y, 2, Math.floor(rand() * 5), 1.06 + rand() ** 1.3 * 2.65, .65 + rand() * .34);
+      makePoint(rand() * TAU, radius, y, 2, Math.floor(rand() * 5),
+        1.06 + rand() ** 1.3 * 2.65, .65 + rand() * .34, index / ornaments);
     }
     return points;
   }
@@ -1015,7 +1179,60 @@ const WinterLetter = (() => {
     });
   }
 
-  function paintTree(context, points, theme, glows, metrics, angle, zoom, time, intro, thumb) {
+  function paintTopper(context, topper, x, y, size, color, opacity, thumb) {
+    context.globalAlpha = opacity;
+    if (!thumb) {
+      fillGlow(context, x, y, size * 4.6, size * 4.6, color + "55");
+      fillGlow(context, x, y, size * 2.25, size * 2.25, color + "74");
+    }
+    if (topper === "star") {
+      if (!thumb) {
+        context.globalAlpha = opacity * .65;
+        context.save();
+        context.translate(x, y);
+        context.rotate(Math.PI / 4);
+        sparkle(context, 0, 0, size * .46, color);
+        context.restore();
+      }
+      context.globalAlpha = opacity;
+      sparkle(context, x, y, size * .85, color, 1.38);
+      sparkle(context, x, y, size * .31, "#fff8dc", 1.84);
+      return;
+    }
+    context.save();
+    context.translate(x, y);
+    context.scale(size, size);
+    context.lineCap = "round";
+    context.strokeStyle = "#fff9ec";
+    if (topper === "heart") {
+      context.fillStyle = color;
+      context.lineWidth = .052;
+      context.beginPath();
+      context.moveTo(0, .84);
+      context.bezierCurveTo(-.24, .57, -.92, .22, -.92, -.26);
+      context.bezierCurveTo(-.92, -.79, -.34, -.97, 0, -.47);
+      context.bezierCurveTo(.34, -.97, .92, -.79, .92, -.26);
+      context.bezierCurveTo(.92, .22, .24, .57, 0, .84);
+      context.closePath();
+      context.fill();
+      context.stroke();
+    } else {
+      context.lineWidth = .068;
+      context.beginPath();
+      for (let arm = 0; arm < 6; arm++) {
+        context.moveTo(0, 0);
+        context.lineTo(0, -1.06);
+        context.moveTo(-.24, -.76);
+        context.lineTo(0, -.52);
+        context.lineTo(.24, -.76);
+        context.rotate(TAU / 6);
+      }
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function paintTree(context, points, theme, glows, tree, metrics, angle, zoom, time, intro, thumb) {
     const { x: center, base, scale: unit } = metrics;
     const scale = unit * zoom;
     const origin = base + unit * .43 * (zoom - 1);
@@ -1026,6 +1243,8 @@ const WinterLetter = (() => {
     context.globalCompositeOperation = "lighter";
 
     for (const point of points) {
+      if (point.kind === 1 && !tree.ribbon) continue;
+      if (point.kind === 2 && point.twist >= tree.density) continue;
       const depth = point.z * cosine + point.x * sine;
       const perspective = 1 / (1.06 - depth * .31);
       const posX = point.x * cosine - point.z * sine;
@@ -1069,7 +1288,7 @@ const WinterLetter = (() => {
       }
     }
 
-    if (intro > .73 && !thumb) {
+    if (tree.ribbon && intro > .73 && !thumb) {
       // The near side of the garland catches the light as it turns.
       context.strokeStyle = theme.ribbon;
       context.lineWidth = Math.max(.55, unit / 530);
@@ -1078,7 +1297,7 @@ const WinterLetter = (() => {
         const along = index / 250;
         const height = .065 + along * .888;
         const orbit = along * TAU * 4.24 + .85 + angle;
-        const radius = .495 * (1 - height) ** 1.08 + .009;
+        const radius = (.495 * (1 - height) ** 1.08 + .009) * treeRadius(tree.shape, height);
         const depth = Math.sin(orbit) * radius;
         const perspective = 1 / (1.06 - depth * .31);
         const x = center + scale * Math.cos(orbit) * radius * perspective;
@@ -1096,36 +1315,25 @@ const WinterLetter = (() => {
     }
 
     const tipAlpha = clamp((intro - .62) * 2.8, 0, 1);
-    if (tipAlpha > 0) {
-      const starY = origin - scale * 1.017;
-      const starSize = scale * (thumb ? .061 : .056);
-      context.globalAlpha = tipAlpha;
-      if (!thumb) {
-        fillGlow(context, center, starY, starSize * 4.6, starSize * 4.6, theme.tip + "55");
-        fillGlow(context, center, starY, starSize * 2.25, starSize * 2.25, theme.tip + "74");
-        context.globalAlpha = tipAlpha * .65;
-        context.save();
-        context.translate(center, starY);
-        context.rotate(Math.PI / 4);
-        sparkle(context, 0, 0, starSize * .46, theme.tip);
-        context.restore();
-      }
-      context.globalAlpha = tipAlpha;
-      sparkle(context, center, starY, starSize * .85, theme.tip, 1.38);
-      sparkle(context, center, starY, starSize * .31, "#fff8dc", 1.84);
+    if (tipAlpha > 0 && tree.topper !== "none") {
+      const tipY = origin - scale * 1.017;
+      const tipSize = scale * (thumb ? .061 : .056);
+      paintTopper(context, tree.topper, center, tipY, tipSize, theme.tip, tipAlpha, thumb);
     }
     context.globalAlpha = 1;
     context.globalCompositeOperation = "source-over";
   }
 
-  function renderThumbnail(canvas, themeName) {
+  function renderThumbnail(canvas, themeName, tree = defaultTree) {
     const context = canvas.getContext("2d");
     const width = canvas.width;
     const height = canvas.height;
     const theme = themes[themeName];
+    const palette = treePalette(theme, tree);
     const metrics = sceneMetrics(width, height, false, true);
     paintSky(context, width, height, theme, metrics);
-    paintTree(context, buildParticles(.39), theme, makeGlows(theme), metrics, .45, 1, 0, 1, true);
+    paintTree(context, buildParticles(.39, tree.shape), palette, makeGlows(palette),
+      tree, metrics, .45, 1, 0, 1, true);
   }
 
   function startScene(canvas) {
@@ -1139,9 +1347,11 @@ const WinterLetter = (() => {
     let height = 0;
     let pixelRatio = 1;
     let theme = themes.pine;
-    let glows = makeGlows(theme);
+    let tree = defaultTree;
+    let palette = treePalette(theme, tree);
+    let glows = makeGlows(palette);
     let particles = [];
-    let lowDensity;
+    let particleDensity = 0;
     let snow = true;
     let start = 0;
     let spin = .45;
@@ -1163,9 +1373,11 @@ const WinterLetter = (() => {
       pixelRatio = Math.min(devicePixelRatio || 1, width <= 620 ? 1.6 : 1.75);
       canvas.width = landscape.width = Math.round(width * pixelRatio);
       canvas.height = landscape.height = Math.round(height * pixelRatio);
-      const useLowDensity = width <= 620;
-      if (useLowDensity !== lowDensity) particles = buildParticles(useLowDensity ? .81 : 1.35);
-      lowDensity = useLowDensity;
+      const density = width <= 620 ? .81 : 1.35;
+      if (density !== particleDensity) {
+        particleDensity = density;
+        particles = buildParticles(particleDensity, tree.shape);
+      }
       invalidateSky();
       requestPaint();
     }
@@ -1187,7 +1399,7 @@ const WinterLetter = (() => {
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       context.drawImage(landscape, 0, 0, width, height);
       const metrics = sceneMetrics(width, height, innerWidth <= 620, false);
-      paintTree(context, particles, theme, glows, metrics, spin, zoom, moving ? now / 1000 : 0, intro, false);
+      paintTree(context, particles, palette, glows, tree, metrics, spin, zoom, moving ? now / 1000 : 0, intro, false);
       if (snow) paintSnow(context, width, height, sky, moving ? now / 1000 : 0);
       if (moving) requestPaint();
     }
@@ -1243,11 +1455,18 @@ const WinterLetter = (() => {
     resize();
 
     return {
-      configure(themeName, snowEnabled) {
-        if (theme !== themes[themeName]) {
+      configure(themeName, snowEnabled, design = defaultTree) {
+        const themeChanged = theme !== themes[themeName];
+        if (design.shape !== tree.shape) particles = buildParticles(particleDensity, design.shape);
+        const colorChanged = design.foliage !== tree.foliage || design.lights !== tree.lights;
+        tree = design;
+        if (themeChanged) {
           theme = themes[themeName];
-          glows = makeGlows(theme);
           invalidateSky();
+        }
+        if (themeChanged || colorChanged) {
+          palette = treePalette(theme, tree);
+          glows = makeGlows(palette);
         }
         snow = snowEnabled;
         requestPaint();
@@ -1435,7 +1654,7 @@ const WinterLetter = (() => {
 
     function update(state) {
       card.dataset.theme = state.theme;
-      scene.configure(state.theme, state.snow);
+      scene.configure(state.theme, state.snow, state.tree);
       sound.configure(state.music, state.customAudio);
       title.textContent = state.title.trim() || initial.title;
       message.textContent = state.message;
@@ -1458,7 +1677,7 @@ const WinterLetter = (() => {
     return { update, replay: scene.replay };
   }
 
-  return { mount, renderThumbnail, initial };
+  return { mount, renderThumbnail, treeColors, initial };
 })();
 </script>
 <script>
@@ -1474,6 +1693,15 @@ const WinterLetter = (() => {
   const player = WinterLetter.mount(card, state);
   const themes = Array.from(document.querySelectorAll("[data-choice]"));
   const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const treeShapes = Array.from(document.querySelectorAll("[data-tree-shape]"));
+  const treeMini = get("tree-mini");
+  const treeReset = get("tree-reset");
+  const treeDensity = get("tree-density");
+  const treeRibbon = get("tree-ribbon");
+  const treeTopper = get("tree-topper");
+  const treeColorFields = ["foliage", "lights"].map((key) => ({
+    key, input: get("tree-" + key), value: get("tree-" + key + "-value")
+  }));
   const preview = get("preview-button");
   const expand = get("expand-button");
   const close = get("close-preview");
@@ -1488,6 +1716,7 @@ const WinterLetter = (() => {
   let previewTrigger;
   let toastTimer;
   let audioRevision = 0;
+  let treeFrame = 0;
 
   function notify(text) {
     toast.textContent = text;
@@ -1532,9 +1761,70 @@ const WinterLetter = (() => {
       state.theme = button.dataset.choice;
       for (const choice of themes) choice.setAttribute("aria-pressed", String(choice === button));
       player.update(state);
+      renderTreeControls();
       player.replay();
     });
   }
+
+  function redrawTreeMini() {
+    if (treeFrame || !treeMini.clientWidth) return;
+    treeFrame = requestAnimationFrame(() => {
+      treeFrame = 0;
+      if (!treeMini.clientWidth) return;
+      const width = treeMini.clientWidth;
+      const height = treeMini.clientHeight;
+      if (treeMini.width !== width || treeMini.height !== height) {
+        treeMini.width = width;
+        treeMini.height = height;
+      }
+      WinterLetter.renderThumbnail(treeMini, state.theme, state.tree);
+    });
+  }
+
+  function renderTreeControls() {
+    for (const button of treeShapes) {
+      button.setAttribute("aria-pressed", String(button.dataset.treeShape === state.tree.shape));
+    }
+    const colors = WinterLetter.treeColors(state.theme, state.tree);
+    for (const { key, input, value } of treeColorFields) {
+      const color = colors[key];
+      if (input.value !== color) input.value = color;
+      value.textContent = color.toUpperCase();
+    }
+    treeDensity.value = state.tree.density;
+    const density = state.tree.density + "%";
+    get("tree-density-value").textContent = density;
+    treeDensity.setAttribute("aria-valuetext", density);
+    treeRibbon.checked = state.tree.ribbon;
+    treeTopper.value = state.tree.topper;
+    treeReset.disabled = Object.entries(WinterLetter.initial.tree).every(([key, value]) => state.tree[key] === value);
+    redrawTreeMini();
+  }
+
+  function updateTree(changes) {
+    state.tree = { ...state.tree, ...changes };
+    player.update(state);
+    renderTreeControls();
+  }
+
+  for (const button of treeShapes) {
+    button.addEventListener("click", () => updateTree({ shape: button.dataset.treeShape }));
+  }
+  for (const { key, input } of treeColorFields) {
+    input.addEventListener("input", () => updateTree({ [key]: input.value }));
+    input.addEventListener("change", () => {
+      if (state.tree[key] !== input.value) updateTree({ [key]: input.value });
+    });
+  }
+  treeDensity.addEventListener("input", () => updateTree({ density: treeDensity.valueAsNumber }));
+  treeRibbon.addEventListener("change", () => updateTree({ ribbon: treeRibbon.checked }));
+  treeTopper.addEventListener("change", () => updateTree({ topper: treeTopper.value }));
+  treeReset.addEventListener("click", () => {
+    updateTree(WinterLetter.initial.tree);
+    treeShapes.find((button) => button.getAttribute("aria-pressed") === "true").focus({ preventScroll: true });
+  });
+  new ResizeObserver(redrawTreeMini).observe(treeMini);
+  renderTreeControls();
 
   function selectTab(selected) {
     for (const tab of tabs) {
